@@ -16,3 +16,16 @@ export function totalWeight(weighings: readonly { weightKg: number }[]): number 
 export function totalPackages(weighings: readonly { totalPrice: number }[]): number {
   return weighings.reduce((sum, weighing) => sum + Math.round(weighing.totalPrice * 100), 0) / 100;
 }
+
+
+// Quantity accepts decimal comma OR point. No grouping separators are used in entry fields.
+export function validDecimal(value: string, places: number): boolean {
+  return new RegExp(`^(?:\\d+(?:[.,]\\d{1,${places}})?|[.,]\\d{1,${places}})$`).test(value.trim()) && Number.isFinite(Number(value.trim().replace(",", ".")));
+}
+
+export function budgetState(total: number, budget: number | null) {
+  if (budget === null) return { reached: false, exceeded: false, difference: 0 };
+  const cents = Math.round(total * 100);
+  const limit = Math.round(budget * 100);
+  return { reached: cents >= limit, exceeded: cents > limit, difference: Math.abs(cents - limit) / 100 };
+}
